@@ -9,9 +9,31 @@
 </head>
 <body>
   <div id="app"></div>
+  <aside class="tree-examples" aria-label="Numbered tree examples">
+    <p>Try a numbered tree below, or import your own JSON above. Press Play to watch it draw.</p>
+    <div class="tree-example-buttons">
+      <button type="button" data-tree-example="0">Small (3 nodes)</button>
+      <button type="button" data-tree-example="1">Medium (5 nodes)</button>
+      <button type="button" data-tree-example="2">Large (12 nodes)</button>
+    </div>
+  </aside>
   <script type="module">
     import { main } from "./app.mjs";
     main();
+
+    const examples = [{"value":42,"children":[{"value":7,"children":[]},{"value":21,"children":[]}]},{"value":42,"children":[{"value":7,"children":[]},{"value":21,"children":[{"value":8,"children":[]},{"value":13,"children":[]}]}]},{"value":42,"children":[{"value":7,"children":[{"value":3,"children":[]},{"value":5,"children":[]}]},{"value":21,"children":[{"value":8,"children":[]},{"value":13,"children":[{"value":11,"children":[]},{"value":17,"children":[]}]}]},{"value":35,"children":[{"value":28,"children":[]},{"value":38,"children":[]}]}]}];
+    document.querySelector(".tree-example-buttons").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-tree-example]");
+      const input = document.getElementById("tree-data-file");
+      if (!button || !input) return;
+      const sample = examples[Number(button.dataset.treeExample)];
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([JSON.stringify(sample)], "numbered-tree.json", {
+        type: "application/json",
+      }));
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   </script>
 </body>
 </html>
